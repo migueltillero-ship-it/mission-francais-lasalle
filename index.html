@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Expedición de Documentos Académicos | Alianzas y Certificaciones</title>
+    <style>
+        :root {
+            --azul-afsc: #003366;
+            --azul-claro: #0055A4;
+            --rojo-afsc: #D32F2F;
+            --texto-principal: #1e293b;
+            --texto-secundario: #64748b;
+            --borde: #e2e8f0;
+            --tarjeta-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        /* Fondo dinámico animado */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #090d16 0%, #172554 50%, #090d16 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 18s ease infinite;
+            color: var(--texto-principal);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Transiciones fluidas entre pantallas */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container {
+            max-width: 720px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px 15px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            padding: 5px 0 15px 0;
+        }
+        
+        h1 {
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0 0 6px 0;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #93c5fd;
+            font-weight: 600;
+            margin-bottom: 0;
+            text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Barra de Progreso Superior */
+        .progress-bar-container {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            height: 6px;
+            width: 100%;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--azul-claro), #60a5fa);
+            width: 20%;
+            transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            border-radius: 10px;
+        }
+
+        /* Tarjetas de Pantallas / Secciones */
+        .form-step {
+            display: none;
+            background-color: var(--tarjeta-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 30px 25px;
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.3), 0 0 1px 1px rgba(255, 255, 255, 0.5) inset;
+            animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            margin-bottom: 20px;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        /* Bienvenida e Instrucciones */
+        .intro {
+            font-size: 15px;
+            color: var(--texto-principal);
+            border-left: 5px solid var(--azul-claro);
+            margin-bottom: 0;
+        }
+
+        .intro p {
+            margin: 0 0 12px 0;
+        }
+
+        .intro p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Diapositiva Final / Agradecimiento en Francés (Paso 5) */
+        .final-slide {
+            text-align: center;
+            border-left: 5px solid #10b981;
+            padding: 40px 30px !important;
+        }
+
+        .final-slide h3 {
+            color: #065f46;
+            font-size: 24px;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .final-slide p {
+            font-size: 17px;
+            color: var(--texto-principal);
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        [data-fs-error] {
+            color: var(--rojo-afsc);
+            font-size: 14px;
+            margin-top: 6px;
+            display: block;
+        }
+
+        h2.section-title {
+            color: var(--azul-afsc);
+            font-size: 19px;
+            font-weight: 700;
+            margin: 0 0 6px 0;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--borde);
+        }
+        
+        p.section-desc {
+            font-size: 14px;
+            color: var(--texto-secundario);
+            margin-top: 8px;
+            margin-bottom: 22px;
+        }
+
+        /* Campos de entrada */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label.input-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: var(--texto-principal);
+        }
+
+        .helper-text {
+            font-size: 13px;
+            color: var(--texto-secundario);
+            margin-top: -2px;
+            margin-bottom: 6px;
+            display: block;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="month"],
+        input[type="date"],
+        textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--borde);
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-family: inherit;
+            font-size: 16px; 
+            background-color: rgba(255, 255, 255, 0.9);
+            transition: all 0.25s ease;
+            -webkit-appearance: none; 
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--azul-claro);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(0, 85, 164, 0.15);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        /* Bloques táctiles interactivos */
+        .radio-option {
+            display: flex;
+            align-items: center;
+            padding: 15px 16px;
+            border: 2px solid var(--borde);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-size: 15px;
+            background-color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+        }
+
+        .radio-option:hover {
+            background-color: #f8fafc;
+            border-color: var(--azul-claro);
+        }
+
+        .radio-option input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.3);
+            accent-color: var(--azul-afsc);
+        }
+
+        .input-otro {
+            margin-left: 10px;
+            flex-grow: 1;
+            padding: 8px 12px !important;
+            font-size: 15px !important;
+            border: 1px solid var(--borde) !important;
+        }
+
+        /* Contenedor de Botones de Navegación */
+        .btn-container {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn-next, .btn-prev, button[type="submit"] {
+            padding: 16px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            -webkit-appearance: none;
+            border: none;
+        }
+
+        .btn-next, button[type="submit"] {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            flex-grow: 1;
+            box-shadow: 0 8px 20px -4px rgba(220, 38, 38, 0.4);
+        }
+
+        .btn-next:hover, button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px -4px rgba(220, 38, 38, 0.6);
+        }
+
+        .btn-prev {
+            background-color: #e2e8f0;
+            color: var(--texto-principal);
+            width: 110px;
+        }
+
+        .btn-prev:hover {
+            background-color: #cbd5e1;
+        }
+
+        .footer-note {
+            font-size: 12px;
+            color: #cbd5e1;
+            text-align: center;
+            margin-top: 20px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                padding: 40px 20px;
+            }
+            h1 {
+                font-size: 28px;
+            }
+            .form-step {
+                padding: 35px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div class="header">
+            <div class="subtitle">Gestión Académica Institucional</div>
+            <h1>Expedición de Constancias y Certificados</h1>
+        </div>
+
+        <!-- Indicador de Progreso -->
+        <div class="progress-bar-container" id="progressContainer">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div data-fs-error id="errorMessage" style="display:none; color: var(--rojo-afsc); font-weight: bold; text-align: center; margin-bottom: 20px; background: rgba(255,255,255,0.9); padding: 15px; border-radius: 10px;">
+            Por favor, complete los campos obligatorios de esta sección para continuar.
+        </div>
+
+        <form id="afsc-form">
+            
+            <!-- PASO 0: BIENVENIDA E INSTRUCCIONES -->
+            <div class="form-step active" data-step="0">
+                <div class="intro">
+                    <p><strong>Estimado/a estudiante, reciba la más cordial bienvenida.</strong></p>
+                    <p>Nos complace acompañarle en este proceso de titulación y certificación académica. Para garantizar que sus documentos oficiales cuenten con la máxima precisión jurídica e institucional, le invitamos a seguir estas <strong>sencillas instrucciones</strong>:</p>
+                    <p>
+                        1️⃣ Complete cada uno de los cuatro apartados navegando pantalla por pantalla.<br>
+                        2️⃣ Verifique que sus datos personales y de contacto (WhatsApp) sean precisos.<br>
+                        3️⃣ Pulse el botón de envío final para registrar su expediente de manera inmediata.
+                    </p>
+                    <p><em>Le tomará únicamente un par de minutos. Agradecemos profundamente su valiosa colaboración.</em></p>
+                </div>
+                <div class="btn-container">
+                    <button type="button" class="btn-next" onclick="nextStep()">Comenzar Cuestionario ➔</button>
+                </div>
+            </div>
+
+            <!-- PASO 1: DATOS PERSONALES -->
+            <div class="form-step" data-step="1">
+                <h2 class="section-title">1. Datos Personales y de Identidad</h2>
+                <p class="section-desc">Proporcione su información tal como desea que figure en sus constancias oficiales.</p>
+                
+                <div class="form-group">
+                    <label class="input-label" for="nombre">Nombre(s) y Apellidos completos</label>
+                    <input type="text" id="nombre" name="nombre" placeholder="Ej. Marie Claire Dupont" data-step-field>
+                </div>
+
+                <div class="form-group">
+                    <label class="input-label" for="fecha_nacimiento">Fecha de nacimiento</label>
+                    <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" data-step-field>
+                </div>
+
+                <div class="form-group">
+                    <label class="input-label" for="lugar_nacimiento">Lugar de nacimiento</label>
+                    <span class="helper-text">Ciudad, Estado y País</span>
+                    <input type="text" id="lugar_nacimiento" name="lugar_nacimiento" placeholder="Ej. San Cristóbal de Las Casas, Chiapas, México" data-step-field>
+                </div>
+
+                <div class="form-group">
+                    <label class="input-label" for="nacionalidad">Nacionalidad</label>
+                    <input type="text" id="nacionalidad" name="nacionalidad" placeholder="Ej. Mexicana" data-step-field>
+                </div>
+
+                <div class="form-group">
+                    <label class="input-label" for="documento">Documento oficial de identidad</label>
+                    <span class="helper-text">Número de Cédula, Pasaporte o DNI</span>
+                    <input type="text" id="documento" name="documento" placeholder="Número de identificación" data-step-field>
+                </div>
+
+                <div class="form-group">
+                    <label class="input-label" for="correo">Correo electrónico personal</label>
+                    <input type="email" id="correo" name="correo" placeholder="correo@ejemplo.com" data-step-field>
+                </div>
+
+                <div class="form-group">
+                    <label class="input-label" for="telefono">Número de WhatsApp (para contacto directo)</label>
+                    <input type="tel" id="telefono" name="telefono" placeholder="10 dígitos" data-step-field>
+                </div>
+
+                <div class="btn-container">
+                    <button type="button" class="btn-prev" onclick="prevStep()">⬅ Atrás</button>
+                    <button type="button" class="btn-next" onclick="nextStep()">Siguiente ➔</button>
+                </div>
+            </div>
+
+            <!-- PASO 2: HISTORIA ACADÉMICA -->
+            <div class="form-step" data-step="2">
+                <h2 class="section-title">2. Trayectoria y Experiencia Académica</h2>
+                <p class="section-desc">Ayúdanos a enriquecer su expediente con sus vivencias en el aprendizaje del idioma.</p>
+                
+                <div class="form-group">
+                    <label class="input-label" for="fecha_inicio">Fecha de inicio de estudios en la institución</label>
+                    <input type="month" id="fecha_inicio" name="fecha_inicio" data-step-field>
+                </div>
+
+                <div class="form-group">
+                    <label class="input-label">Modalidad en la que cursa sus estudios</label>
+                    <span class="helper-text">Seleccione la opción correspondiente:</span>
+                    <label class="radio-option">
+                        <input type="radio" name="modalidad" value="Presencial" data-step-field> 
+                        Presencial
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="modalidad" value="On line" data-step-field> 
+                        On line
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="modalidad" value="Hibrida" data-step-field> 
+                        Híbrida
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label class="input-label" for="trayectoria">Su historia con el idioma francés</label>
+                    <span class="helper-text">Comparta brevemente qué le motivó a comenzar y cómo ha sido su recorrido.</span>
+                    <textarea id="trayectoria" name="trayectoria" data-step-field></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="input-label" for="experiencia">Su vivencia en las clases</label>
+                    <span class="helper-text">Describa brevemente su experiencia pedagógica y logros alcanzados.</span>
+                    <textarea id="experiencia" name="experiencia" data-step-field></textarea>
+                </div>
+
+                <div class="btn-container">
+                    <button type="button" class="btn-prev" onclick="prevStep()">⬅ Atrás</button>
+                    <button type="button" class="btn-next" onclick="nextStep()">Siguiente ➔</button>
+                </div>
+            </div>
+
+            <!-- PASO 3: COMPETENCIAS -->
+            <div class="form-step" data-step="3">
+                <h2 class="section-title">3. Valoración de Competencias Lingüísticas</h2>
+                <p class="section-desc">Indique el nivel o módulo que considera haber completado satisfactoriamente:</p>
+                
+                <div class="form-group">
+                    <label class="radio-option">
+                        <input type="radio" name="nivel" value="A1" data-step-field> 
+                        A1 (Principiante)
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="nivel" value="A2" data-step-field> 
+                        A2 (Elemental)
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="nivel" value="B1" data-step-field> 
+                        B1 (Intermedio)
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="nivel" value="B2" data-step-field> 
+                        B2 (Intermedio Avanzado)
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="nivel" value="Otro" data-step-field> 
+                        Otro: 
+                        <input type="text" class="input-otro" name="nivel_otro" placeholder="Especificar...">
+                    </label>
+                </div>
+
+                <div class="btn-container">
+                    <button type="button" class="btn-prev" onclick="prevStep()">⬅ Atrás</button>
+                    <button type="button" class="btn-next" onclick="nextStep()">Siguiente ➔</button>
+                </div>
+            </div>
+
+            <!-- PASO 4: SUGERENCIAS -->
+            <div class="form-step" data-step="4">
+                <h2 class="section-title">4. Comentarios y Sugerencias</h2>
+                <p class="section-desc">Su opinión es sumamente valiosa para mantener la excelencia de nuestros programas.</p>
+                
+                <div class="form-group">
+                    <label class="input-label" for="gustado">¿Qué es lo que más ha valorado de su estancia con nosotros?</label>
+                    <textarea id="gustado" name="gustado" data-step-field></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="input-label" for="sugerencias">Comentarios, áreas de oportunidad o sugerencias (Opcional)</label>
+                    <textarea id="sugerencias" name="sugerencias"></textarea>
+                </div>
+
+                <div class="btn-container">
+                    <button type="button" class="btn-prev" onclick="prevStep()">⬅ Atrás</button>
+                    <button type="submit" data-fs-submit-btn>Enviar Cuestionario Institucional</button>
+                </div>
+            </div>
+
+            <!-- PASO 5: DIAPOSITIVA FINAL / AGRADECIMIENTO EN FRANCÉS -->
+            <div class="form-step final-slide" data-step="5">
+                <h3>Confirmation de réception</h3>
+                <p>
+                    <strong>Merci de votre temps et de votre apport.</strong><br>
+                    Nous procédons dès à présent à la vérification de vos données afin d'établir vos documents officiels avec toute la rigueur requise.<br><br>
+                    <em>Bonne continuation ! Au revoir.</em>
+                </p>
+            </div>
+
+        </form>
+
+        <p class="footer-note" id="footerNote">
+            Agradecemos profundamente su tiempo y confianza institucional.
+        </p>
+    </div>
+
+    <!-- Script de Navegación Progresiva y Envío -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        let currentStep = 0;
+        const totalSteps = 4; // Pasos interactivos del formulario (1 al 4)
+        const form = document.getElementById('afsc-form');
+        const errorBox = document.getElementById('errorMessage');
+        const submitBtn = document.querySelector('[data-fs-submit-btn]');
+
+        function updateProgress() {
+            const progressBar = document.getElementById('progressBar');
+            const percentage = (currentStep / totalSteps) * 100;
+            progressBar.style.width = Math.max(percentage, 15) + '%';
+        }
+
+        function showStep(step) {
+            const steps = document.querySelectorAll('.form-step');
+            steps.forEach((el, index) => {
+                el.classList.toggle('active', index === step);
+            });
+            errorBox.style.display = 'none';
+            errorBox.textContent = 'Por favor, complete los campos obligatorios de esta sección para continuar.';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            updateProgress();
+        }
+
+        function showError(message) {
+            errorBox.textContent = message || 'Por favor, complete los campos obligatorios de esta sección para continuar.';
+            errorBox.style.display = 'block';
+        }
+
+        function validateCurrentStep() {
+            if (currentStep === 0) return true; // La bienvenida no requiere validación
+
+            const currentElement = document.querySelector(`.form-step[data-step="${currentStep}"]`);
+            const requiredFields = currentElement.querySelectorAll('[data-step-field]');
+
+            for (let field of requiredFields) {
+                if (field.type === 'radio') {
+                    const groupName = field.name;
+                    const radiosInGroup = currentElement.querySelectorAll(`input[name="${groupName}"]`);
+                    let isChecked = Array.from(radiosInGroup).some(r => r.checked);
+                    if (!isChecked) {
+                        showError();
+                        return false;
+                    }
+                } else {
+                    if (!field.value || field.value.trim() === '') {
+                        field.focus();
+                        showError();
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        function nextStep() {
+            if (validateCurrentStep()) {
+                if (currentStep < totalSteps) {
+                    currentStep++;
+                    showStep(currentStep);
+                }
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0 && currentStep <= totalSteps) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        }
+
+        // Exponer al scope global porque los botones usan onclick="nextStep()" / "prevStep()"
+        window.nextStep = nextStep;
+        window.prevStep = prevStep;
+
+        // Envío nativo con fetch() — sin depender de un script externo de terceros,
+        // que es lo que impedía que el formulario avanzara/enviara en algunos
+        // navegadores móviles y en el visor interno de WhatsApp.
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            if (!validateCurrentStep()) return;
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Enviando...';
+
+            try {
+                const data = new FormData(form);
+                const response = await fetch('https://formspree.io/f/mzepzabw', {
+                    method: 'POST',
+                    body: data,
+                    headers: { 'Accept': 'application/json' }
+                });
+
+                if (response.ok) {
+                    currentStep = 5;
+                    showStep(5);
+                    document.getElementById('progressContainer').style.display = 'none';
+                    document.getElementById('footerNote').style.display = 'none';
+                } else {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Enviar Cuestionario Institucional';
+                    showError('No se pudo enviar el formulario. Por favor, verifique su conexión a internet e inténtelo de nuevo.');
+                }
+            } catch (err) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Enviar Cuestionario Institucional';
+                showError('No se pudo enviar el formulario. Por favor, verifique su conexión a internet e inténtelo de nuevo.');
+            }
+        });
+
+        showStep(0);
+    });
+    </script>
+
+</body>
+</html>
