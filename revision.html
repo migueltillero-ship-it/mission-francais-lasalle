@@ -47,6 +47,20 @@ header.barre{position:sticky;top:0;z-index:20;background:rgba(238,238,245,.94);b
 @keyframes bump{30%{transform:scale(1.25) rotate(-4deg)}100%{transform:none}}
 #etat-save{font-family:var(--mono);font-size:.72rem;color:var(--encre-2);white-space:nowrap}
 #etat-save.ok{color:var(--vert)} #etat-save.ko{color:var(--rouge)}
+.b-save{border:2px solid var(--encre);background:var(--vert-p);border-radius:999px;height:2.1rem;padding:0 .8rem;font-weight:800;font-size:.85rem;flex:none;box-shadow:2px 2px 0 var(--encre);display:inline-flex;align-items:center;gap:.25rem}
+.b-save:active{transform:translate(2px,2px);box-shadow:none}
+.pause-btn{display:flex;flex-direction:column;align-items:center;margin:1.2rem auto 0;background:var(--vert-p);text-align:center}
+.pause-btn .es{display:block;font-size:.78rem;font-weight:600;font-style:italic;color:var(--encre-2)}
+#pause{position:fixed;inset:0;z-index:60;background:rgba(29,26,57,.55);display:flex;align-items:center;justify-content:center;padding:1rem}
+#pause.hidden{display:none}
+.pause-carte{background:var(--carte);border:3px solid var(--encre);border-radius:22px;box-shadow:8px 8px 0 var(--vert);max-width:30rem;width:100%;padding:1.6rem 1.4rem;text-align:center}
+.pause-carte.ko{box-shadow:8px 8px 0 var(--rouge)}
+.pause-ic{font-size:2.6rem}
+.pause-carte h2{font-family:var(--titre);font-size:1.9rem;margin:.3rem 0 .6rem}
+.pause-carte p{font-weight:600;margin:.4rem 0}
+.pause-carte .es{font-style:italic;font-weight:500;color:var(--encre-2);font-size:.9rem}
+.pause-id{margin:.9rem auto;background:var(--jaune);border:2px solid var(--encre);border-radius:12px;padding:.6rem .8rem;font-weight:800;font-size:1.05rem}
+.pause-btns{margin-top:1rem}
 .son{border:2px solid var(--encre);background:var(--carte);border-radius:999px;width:2.1rem;height:2.1rem;font-size:.95rem;flex:none}
 .progres{height:6px;background:var(--trait)}
 .progres i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--rose) 0 14px,var(--bleu) 14px 28px);transition:width .5s}
@@ -344,7 +358,7 @@ input.saisie.ok{border-color:var(--vert);background:var(--vert-p)} input.saisie.
 #confettis{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 #confettis i{position:absolute;top:-20px;width:10px;height:14px;border:1.5px solid var(--encre);animation:tombe 1.6s ease-in forwards}
 @keyframes tombe{to{transform:translate(var(--dx),110vh) rotate(var(--r));}}
-@media(max-width:600px){ .carte{padding:1.05rem} .duo{grid-template-columns:1fr} .rg{grid-template-columns:4.4rem 1fr auto} .barre .nom small{display:none} #etat-save{display:none} .tampon{right:.5rem} }
+@media(max-width:600px){ .carte{padding:1.05rem} .duo{grid-template-columns:1fr} .rg{grid-template-columns:4.4rem 1fr auto} .barre .nom small{display:none} #etat-save{display:none} .tampon{right:.5rem} .b-save b{display:none} .b-save{padding:0 .55rem} }
 @media(prefers-reduced-motion:reduce){ *,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important} }
 </style>
 </head>
@@ -355,6 +369,7 @@ input.saisie.ok{border-color:var(--vert);background:var(--vert-p)} input.saisie.
     <div class="nom">Mission Paris<small>La grande révision · 3º</small></div>
     <div class="esp"></div>
     <div id="etat-save" aria-live="polite"></div>
+    <button class="b-save hidden" id="b-save" type="button" title="Enregistrer ma mission"><span aria-hidden="true">💾</span><b> Enregistrer</b></button>
     <span class="xp hidden" id="xp" title="Tes points d'expérience">⚡ 0 XP</span>
     <button class="son" id="b-son" type="button" aria-label="Activer ou couper le son">🔊</button>
   </div>
@@ -395,6 +410,7 @@ input.saisie.ok{border-color:var(--vert);background:var(--vert-p)} input.saisie.
       <button class="btn" id="b-prec" type="button">← Chapitre précédent</button>
       <button class="btn go" id="b-suiv" type="button">Chapitre suivant →</button>
     </div>
+    <button class="btn pause-btn" id="b-pause" type="button">💾 Enregistrer et continuer jeudi<span class="es">Guardar y seguir el jueves</span></button>
   </section>
 
   <section id="v-fin" class="hidden">
@@ -425,6 +441,16 @@ input.saisie.ok{border-color:var(--vert);background:var(--vert-p)} input.saisie.
   </section>
 </main>
 
+<div id="pause" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pause-t">
+  <div class="pause-carte">
+    <div class="pause-ic" id="pause-ic">💾</div>
+    <h2 id="pause-t" class="riso">Un instant…</h2>
+    <p id="pause-txt">Enregistrement de ta mission.</p>
+    <div class="pause-id hidden" id="pause-id"></div>
+    <p class="es" id="pause-es"></p>
+    <div class="pause-btns"><button class="btn go" id="pause-ok" type="button">Continuer la mission</button></div>
+  </div>
+</div>
 <div id="barre-mode" class="hidden" role="region" aria-live="polite"><span class="txt" id="bm-txt"></span><button class="btn mini go" id="bm-ok" type="button">Valider</button><button class="btn mini" id="bm-non" type="button">Annuler</button></div>
 <div id="accents" class="hidden" aria-label="Accents">
   <button type="button" data-c="é">é</button><button type="button" data-c="è">è</button><button type="button" data-c="ê">ê</button>
@@ -618,6 +644,7 @@ $('#f-id').addEventListener('submit', async function(ev){
 function demarrer(){
   $('#v-accueil').classList.add('hidden');
   $('#v-mission').classList.remove('hidden');
+  $('#b-save').classList.remove('hidden');
   $('#xp').classList.remove('hidden');
   surveiller();
   setInterval(save, 20000);
@@ -1177,16 +1204,51 @@ async function save(){
       var res = await sb.rpc('examen_guardar', { p_id:att.id, p_token:att.token, p_respuestas:A, p_eventos:ev, p_escritura:wasW ? W : null });
       if(res.error) throw res.error;
       if(res.data && res.data.ahora) offset = new Date(res.data.ahora).getTime() - Date.now();
+      if(res.data && res.data.ok === false) throw { message:res.data.motivo || 'REFUSE' };
     }
+    dernierOk = Date.now();
     st.className = 'ok'; st.textContent = DEMO ? '✓ aperçu' : '✓ enregistré';
   }catch(e){
     var m = (e && e.message) || '';
+    dernierKo = m;
     if(m.indexOf('YA_ENVIADO') >= 0){ finished = true; toast(MSG.YA_ENVIADO, 6000); }
+    if(m.indexOf('TIEMPO_AGOTADO') >= 0){ st.className = 'ko'; st.textContent = '⚠ temps écoulé'; saving = false; return; }
     EV = ev.concat(EV); dirty = true; if(wasW) wDirty = true;
     st.className = 'ko'; st.textContent = '⚠ hors ligne, on réessaie';
   }
   saving = false;
 }
+/* bouton Enregistrer : sauvegarde forcée + rappel pour jeudi */
+var dernierOk = 0, dernierKo = '';
+async function sauverMaintenant(){
+  var pc = $('#pause .pause-carte'), ic = $('#pause-ic'), t = $('#pause-t'), tx = $('#pause-txt'), es = $('#pause-es'), idb = $('#pause-id');
+  pc.className = 'pause-carte'; ic.textContent = '💾'; t.textContent = 'Un instant…'; tx.textContent = 'Enregistrement de ta mission.'; es.textContent = ''; idb.classList.add('hidden');
+  $('#pause-ok').textContent = 'Continuer la mission';
+  $('#pause').classList.remove('hidden');
+  var t0 = Date.now(); dernierKo = '';
+  for(var i = 0; i < 40 && saving; i++) await new Promise(function(r){ setTimeout(r, 150); });
+  dirty = true; EV.push({ k:'pausa', t:now(), et:A && A._m ? A._m.st : 0 });
+  for(var essai = 0; essai < 3 && dernierOk < t0; essai++){
+    await save();
+    if(dernierOk >= t0 || /YA_ENVIADO|TIEMPO_AGOTADO/.test(dernierKo)) break;
+    await new Promise(function(r){ setTimeout(r, 1200); });
+  }
+  if(dernierOk >= t0){
+    ic.textContent = '✅'; t.textContent = 'C\'est enregistré !';
+    tx.textContent = 'Jeudi, ouvre la même page et écris exactement ces données. Tu reprendras ici.';
+    idb.textContent = ident.nom + ' · ' + (ident.grp === '3A' ? '3º A' : '3º B') + ' · n° ' + ident.num; idb.classList.remove('hidden');
+    es.textContent = 'Todo quedó guardado. El jueves abre la misma página y escribe estos mismos datos: seguirás aquí. Ya puedes cerrar la página.';
+  } else {
+    pc.className = 'pause-carte ko'; ic.textContent = '⚠️';
+    if(/TIEMPO_AGOTADO/.test(dernierKo)){ t.textContent = 'Temps écoulé'; tx.textContent = 'Le temps de la mission est fini. Montre cet écran à ton professeur.'; es.textContent = 'Se acabó el tiempo de la misión. Muestra esta pantalla a tu profesor.'; }
+    else { t.textContent = 'Pas encore enregistré'; tx.textContent = 'Vérifie ta connexion Internet et appuie de nouveau sur Enregistrer. Ne ferme pas la page.'; es.textContent = 'Todavía no se guardó. Revisa tu conexión y vuelve a tocar Guardar. No cierres la página.'; }
+    $('#pause-ok').textContent = 'D\'accord';
+  }
+}
+$('#b-save').addEventListener('click', sauverMaintenant);
+$('#b-pause').addEventListener('click', sauverMaintenant);
+$('#pause-ok').addEventListener('click', function(){ $('#pause').classList.add('hidden'); });
+
 async function envoyer(){
   if(finished) return;
   finished = true; quitterMode();
