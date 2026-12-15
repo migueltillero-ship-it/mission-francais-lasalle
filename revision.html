@@ -171,6 +171,8 @@ input.saisie.court{width:6.5rem}
 .recap div{background:var(--panneau);border-radius:.8rem;padding:.8rem 1rem}
 .recap b{display:block;font-family:var(--titre);font-size:1.6rem}
 .recap span{font-size:.88rem;color:var(--ivoire-doux)}
+.oral{margin-top:1.2rem;border-color:var(--citron)}
+.oral-q .n{background:var(--citron)!important;color:#1A1400!important}
 .recibo{font-family:var(--api);font-size:1.6rem;letter-spacing:.12em;color:var(--citron)}
 
 /* clavier d'accents */
@@ -239,7 +241,21 @@ input.saisie.court{width:6.5rem}
       <div class="recap" id="recap"></div>
       <p>Ton code de reçu :</p>
       <p class="recibo" id="recibo"></p>
-      <span class="es">Guarda este código o tómale una foto. Ya puedes cerrar la página.</span>
+      <span class="es">Guarda este código o tómale una foto.</span>
+    </div>
+    <div class="carte oral">
+      <div class="enseigne">Mission bonus · L'oral</div>
+      <h2 class="titre" style="font-size:clamp(1.5rem,4.5vw,2rem);margin:.2rem 0 .4rem">Il te reste du temps ? Viens parler avec ton professeur !</h2>
+      <p>Lève la main : ton professeur va t'écouter pour une petite conversation en français, seul(e) avec lui. Pendant que tu attends, prépare tes réponses dans ta tête.</p>
+      <span class="es">¿Te sobra tiempo? Levanta la mano y pasa con tu profesor para una pequeña conversación oral en francés. Mientras esperas, prepara tus respuestas.</span>
+      <ol class="plan oral-q">
+        <li><b class="n">1</b><span>Présente-toi : ton nom, ton âge, ta ville, ce que tu adores.</span></li>
+        <li><b class="n">2</b><span>Qu'est-ce que tu as fait le week-end dernier ?</span></li>
+        <li><b class="n">3</b><span>Qu'est-ce que tu vas faire pendant les vacances ?</span></li>
+        <li><b class="n">4</b><span>Raconte le week-end de Léa à Paris avec tes mots.</span></li>
+        <li><b class="n">5</b><span>Pose une question à ton professeur.</span></li>
+      </ol>
+      <p class="es" style="margin-top:.8rem">Truco: usa lo que repasaste hoy. <i>J'ai…, je suis allé(e)…, je vais…</i> ¡Tú puedes!</p>
     </div>
   </section>
 </main>
@@ -547,7 +563,8 @@ function dire(txt, id){
 }
 
 /* ══════════════ ACCUEIL ══════════════ */
-$('#plan').innerHTML = ETAPES.map(function(e){ return '<li><b class="n">' + e.icone + '</b><span>' + esc(e.nom) + '</span><span class="m">' + e.min + ' min</span></li>'; }).join('');
+$('#plan').innerHTML = ETAPES.map(function(e){ return '<li><b class="n">' + e.icone + '</b><span>' + esc(e.nom) + '</span><span class="m">' + e.min + ' min</span></li>'; }).join('') +
+  '<li><b class="n" style="background:var(--citron);color:#1A1400">★</b><span>Bonus si tu finis en avance : l\'oral avec ton professeur</span></li>';
 if(DEMO) $('#apercu-note').classList.remove('hidden');
 var dernier = lsGet('mf-revision-id');
 if(dernier){ $('#i-nom').value = dernier.nom || ''; $('#i-grp').value = dernier.grp || ''; $('#i-num').value = dernier.num || ''; }
