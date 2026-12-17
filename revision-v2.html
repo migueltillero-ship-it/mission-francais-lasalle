@@ -397,6 +397,8 @@ input.saisie.ok{border-color:var(--vert);background:var(--vert-p)} input.saisie.
 .pp-tampons div.c-rose{--ac:var(--rose)}.pp-tampons div.c-bleu{--ac:var(--bleu)}.pp-tampons div.c-jaune{--ac:#E0B400}
 .pp-photo{margin-top:.9rem;font-weight:700}
 @media (max-width:420px){.pp-id{grid-template-columns:1fr 1fr}.pp-id div:first-child{grid-column:1/-1}}
+.btn.attente{opacity:.55;box-shadow:3px 3px 0 var(--encre)}
+.a-faire{outline:4px solid #ff4fa3;outline-offset:3px;animation:saut .6s 4}
 </style>
 </head>
 <body>
@@ -764,12 +766,29 @@ function afficher(i){
 }
 function majSuiv(){
   var ok = chapFini(A._m.st);
-  $('#b-suiv').disabled = !ok;
+  $('#b-suiv').disabled = false;
+  $('#b-suiv').classList.toggle('attente', !ok);
   $('#b-suiv').title = ok ? '' : 'Termine toutes les activités du chapitre. / Termina todas las actividades del capítulo.';
 }
 $('#b-prec').onclick = function(){ afficher(Math.max(0, A._m.st - 1)); };
+function montrerManque(c){
+  var a = c.acts.find(function(x){ return !actFinie(x); });
+  if(!a){ toast('Termine le chapitre pour continuer. / Termina el capítulo para continuar.', 4500); return; }
+  var box = $('#act-' + a.id);
+  var cible = box && ($('[data-preuve]', box) || $('[data-chasse]', box) || $('.puce:not([disabled])', box) || $('input:not([disabled]),textarea:not([disabled]),button:not([disabled])', box));
+  var preuve = box && $('[data-preuve]', box);
+  if(box){ box.scrollIntoView({ behavior:'smooth', block:'start' }); secoue(box); }
+  if(cible){ cible.classList.add('a-faire'); setTimeout(function(){ cible.classList.remove('a-faire'); }, 6000); }
+  toast(preuve
+    ? '📍 Il te manque les preuves : touche « Montrer la preuve dans le texte ». / Te faltan las pruebas: toca « Montrer la preuve dans le texte ».'
+    : '👉 Il te manque « ' + a.titre + ' ». / Te falta « ' + a.titre + ' ».', 6000);
+}
 $('#b-suiv').onclick = function(){
   var i = A._m.st, c = CH[i];
+  if(!chapFini(i)){
+    if(c.ecrit){ toast('Écris ton message avant de continuer. / Escribe tu mensaje antes de continuar.', 4500); return; }
+    montrerManque(c); return;
+  }
   if(c.ecrit){
     var n = mots(A.pe2 || '');
     if(n < 60 && !confirm('Ton message a ' + n + ' mots (il en faut 60). Tu veux continuer quand même ?\nTu mensaje tiene ' + n + ' palabras (se piden 60). ¿Continuar de todos modos?')) return;
