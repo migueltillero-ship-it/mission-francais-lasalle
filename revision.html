@@ -399,6 +399,8 @@ input.saisie.ok{border-color:var(--vert);background:var(--vert-p)} input.saisie.
 @media (max-width:420px){.pp-id{grid-template-columns:1fr 1fr}.pp-id div:first-child{grid-column:1/-1}}
 .btn.attente{opacity:.55;box-shadow:3px 3px 0 var(--encre)}
 .a-faire{outline:4px solid #ff4fa3;outline-offset:3px;animation:saut .6s 4}
+.reprise.autre{border-color:#ff4fa3;margin-top:.9rem}
+.reprise.autre .choix{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
 </style>
 </head>
 <body>
@@ -439,6 +441,7 @@ input.saisie.ok{border-color:var(--vert);background:var(--vert-p)} input.saisie.
         <div id="apercu-note" class="note-apercu hidden">Mode aperçu&nbsp;: rien n'est enregistré. / Modo vista previa: no se guarda nada.</div>
         <div><button class="btn go" id="b-go" type="submit">Lancer la mission →</button></div>
         <div id="err-id" class="erreur hidden" role="alert"></div>
+        <div id="autre-grp" class="reprise autre hidden" role="alert"></div>
       </form>
     </div>
   </section>
@@ -665,12 +668,42 @@ var MSG = {
   CODIGO_INCORRECTO:'La mission n\'est pas disponible. / La actividad no está disponible: avisa a tu profesor.'
 };
 function etatValide(x){ return x && x._m && x._m.v === VERSION; }
+/* même nom déjà enregistré sur cette tablette avec un autre groupe ou numéro */
+var confirmeAutre = '';
+function nbFaits(st){ var a = st && st.A; return a && a._m && a._m.lk ? Object.keys(a._m.lk).length : 0; }
+function autreIdentite(nom, grp, num){
+  var pre = DEMO ? 'mf-revision-apercu:' : 'mf-revision:', sl = slug(nom).slice(0, 40), ici = grp.toLowerCase() + '-' + num + '-' + sl + '@lasalle.revision';
+  var nIci = nbFaits(lsGet(pre + ici)), mieux = null;
+  try{
+    for(var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i); if(!k || k.indexOf(pre) !== 0) continue;
+      var m = k.slice(pre.length).match(/^(3a|3b)-(\d+)-([a-z]+)@lasalle\.revision$/); if(!m || m[3] !== sl) continue;
+      var g = m[1].toUpperCase(), n = parseInt(m[2], 10); if(g === grp && n === num) continue;
+      var f = nbFaits(lsGet(k)); if(f > nIci && (!mieux || f > mieux.f)) mieux = { grp:g, num:n, f:f };
+    }
+  }catch(e){}
+  return mieux;
+}
+function nomGrp(g){ return g === '3A' ? '3º A' : '3º B'; }
 $('#f-id').addEventListener('submit', async function(ev){
   ev.preventDefault();
   var nom = $('#i-nom').value.trim().replace(/\s+/g, ' '), grp = $('#i-grp').value, num = parseInt($('#i-num').value, 10);
   var err = $('#err-id'); err.classList.add('hidden');
   if(nom.split(' ').length < 2 || nom.length < 5){ err.textContent = 'Écris ton prénom et ton nom de famille. / Escribe tu nombre y tu apellido.'; err.classList.remove('hidden'); return; }
   if(!grp || !(num >= 1 && num <= 60)){ err.textContent = 'Choisis ton groupe et ton numéro de liste. / Elige tu grupo y tu número de lista.'; err.classList.remove('hidden'); return; }
+  var cle = slug(nom) + '|' + grp + '|' + num, autre = confirmeAutre === cle ? null : autreIdentite(nom, grp, num);
+  var boite = $('#autre-grp'); boite.classList.add('hidden');
+  if(autre){
+    boite.innerHTML = '<b>🔁 Attention, ' + esc(nom.split(' ')[0]) + ' !</b> Sur cette tablette, tu as déjà commencé ta mission en <b>' + nomGrp(autre.grp) + ', n° ' + autre.num + '</b>. Tu veux continuer là-bas ?' +
+      '<span class="es">En esta tableta ya empezaste tu misión como ' + nomGrp(autre.grp) + ', n° ' + autre.num + '. ¿Quieres seguir ahí?</span>' +
+      '<div class="choix"><button type="button" class="btn go mini" id="ag-oui">Oui, continuer en ' + nomGrp(autre.grp) + ', n° ' + autre.num + '</button>' +
+      '<button type="button" class="btn mini" id="ag-non">Non, rester en ' + nomGrp(grp) + ', n° ' + num + '</button></div>';
+    boite.classList.remove('hidden');
+    $('#ag-oui').onclick = function(){ $('#i-grp').value = autre.grp; $('#i-num').value = autre.num; boite.classList.add('hidden'); $('#f-id').requestSubmit ? $('#f-id').requestSubmit() : $('#f-id').dispatchEvent(new Event('submit', { cancelable:true })); };
+    $('#ag-non').onclick = function(){ confirmeAutre = cle; boite.classList.add('hidden'); $('#f-id').requestSubmit ? $('#f-id').requestSubmit() : $('#f-id').dispatchEvent(new Event('submit', { cancelable:true })); };
+    boite.scrollIntoView({ behavior:'smooth', block:'center' });
+    return;
+  }
   ident = { nom:nom, grp:grp, num:num }; prenom = nom.split(' ')[0];
   lsSet('mf-revision-id', ident);
   var mail = grp.toLowerCase() + '-' + num + '-' + slug(nom).slice(0, 40) + '@lasalle.revision';
