@@ -378,6 +378,25 @@ input.saisie.ok{border-color:var(--vert);background:var(--vert-p)} input.saisie.
 .code-bar .case.ok{background:var(--vert-p);animation:flip .45s} .code-bar .case.ko{background:var(--rouge-p);color:var(--rouge)}
 @media(max-width:600px){ .carte{padding:1.05rem} .duo{grid-template-columns:1fr} .rg{grid-template-columns:4.4rem 1fr auto} .barre .nom small{display:none} #etat-save{display:none} .tampon{right:.5rem} .b-save b{display:none} .b-save{padding:0 .55rem} }
 @media(prefers-reduced-motion:reduce){ *,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important} }
+
+.reprise{background:var(--jaune-p);border:2px dashed var(--encre);border-radius:12px;padding:.6rem .8rem;margin:.7rem 0 .2rem;font-weight:600;font-size:.95rem}
+.reprise .es{display:block;margin-top:.25rem}
+.passeport{background:linear-gradient(160deg,var(--bleu-p),var(--carte) 55%,var(--rose-p));border:3px solid var(--encre)}
+.pp-tete{display:flex;justify-content:space-between;align-items:center;font-family:var(--titre);text-transform:uppercase;letter-spacing:.06em;font-size:1rem;border-bottom:3px solid var(--encre);padding-bottom:.5rem;margin-bottom:.8rem}
+.pp-tete span:last-child{color:var(--rose)}
+.pp-id{display:grid;grid-template-columns:2fr 1fr 1.4fr;gap:.6rem}
+.pp-id div,.pp-titre{background:var(--carte);border:2px solid var(--encre);border-radius:10px;padding:.4rem .6rem}
+.pp-id small,.pp-titre small{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--gris);font-weight:700}
+.pp-id b{font-size:1rem;overflow-wrap:anywhere}
+.pp-titre{margin:.6rem 0 .8rem;background:var(--jaune)}
+.pp-titre b{font-family:var(--titre);font-size:clamp(1.2rem,4.5vw,1.7rem)}
+.pp-tampons{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}
+.pp-tampons div{aspect-ratio:1;border:3px double var(--ac,var(--rose));color:var(--encre);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:.3rem;background:var(--carte);font-size:.72rem;font-weight:700;line-height:1.1}
+.pp-tampons div:nth-child(odd){transform:rotate(-7deg)}.pp-tampons div:nth-child(even){transform:rotate(5deg)}
+.pp-tampons div span{font-size:1.6rem;line-height:1.2}
+.pp-tampons div.c-rose{--ac:var(--rose)}.pp-tampons div.c-bleu{--ac:var(--bleu)}.pp-tampons div.c-jaune{--ac:#E0B400}
+.pp-photo{margin-top:.9rem;font-weight:700}
+@media (max-width:420px){.pp-id{grid-template-columns:1fr 1fr}.pp-id div:first-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -408,6 +427,7 @@ input.saisie.ok{border-color:var(--vert);background:var(--vert-p)} input.saisie.
     <div class="carte">
       <h2 class="titre" style="font-size:1.6rem">Ton profil</h2>
       <span class="es">Escribe tus datos. Tu profesor verá tus resultados con este nombre.</span>
+      <div class="reprise"><b>🔁 Tu as commencé mardi&nbsp;?</b> Écris exactement le même nom, le même groupe et le même numéro que mardi&nbsp;: tu reprends où tu t'étais arrêté(e).<span class="es">¿Empezaste el martes? Escribe exactamente el mismo nombre, el mismo grupo y el mismo número que el martes y seguirás donde te quedaste. Si no los recuerdas, pregúntale a tu profesor.</span></div>
       <form id="f-id" class="champs" autocomplete="off">
         <div class="champ"><label for="i-nom">Prénom et nom</label><input id="i-nom" maxlength="80" required placeholder="Ex. : Paula Hernández López"></div>
         <div class="duo">
@@ -441,6 +461,18 @@ input.saisie.ok{border-color:var(--vert);background:var(--vert-p)} input.saisie.
       <p>Ton code de reçu&nbsp;:</p>
       <p class="recibo" id="recibo"></p>
       <span class="es">Guarda este código o tómale una foto.</span>
+    </div>
+    <div class="carte passeport" id="passeport">
+      <div class="pp-tete"><span>🇫🇷 Passeport</span><span>Mission Paris</span></div>
+      <div class="pp-id">
+        <div><small>Nom</small><b id="pp-nom"></b></div>
+        <div><small>Groupe</small><b id="pp-grp"></b></div>
+        <div><small>Date</small><b id="pp-date"></b></div>
+      </div>
+      <div class="pp-titre"><small>Ton titre</small><b id="pp-niveau"></b></div>
+      <div class="pp-tampons" id="pp-tampons"></div>
+      <p class="pp-photo">📸 Fais une capture d'écran&nbsp;: c'est ton souvenir de la mission.</p>
+      <span class="es">Toma una captura de pantalla: es tu recuerdo de la misión.</span>
     </div>
     <div class="carte oral">
       <div class="oeil">Mission bonus · L'oral</div>
@@ -1353,11 +1385,27 @@ async function envoyer(){
   $('#recap').innerHTML = '<div><b>⚡ ' + Math.round((lang + lec) * 10) + ' XP</b><span>Ton score de mission</span></div><div><b>' + fmt(lang) + ' / ' + fmt(ml) + '</b><span>Langue : grammaire, vocabulaire, sons</span></div><div><b>' + fmt(lec) + ' / ' + fmt(mlec) + '</b><span>Compréhension écrite</span></div><div><b>? / 30</b><span>Ton message : ton professeur le corrige</span></div>';
   $('#recibo').textContent = recibo;
   $('#fin-nom').textContent = prenom;
+  passeport(lang + lec, ml + mlec);
   $('#v-mission').classList.add('hidden'); $('#v-fin').classList.remove('hidden');
   $('#barre-progres').style.width = '100%';
   $('#etat-save').className = 'ok'; $('#etat-save').textContent = DEMO ? 'aperçu' : '✓ envoyé';
   confettis();
   window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+/* ── passeport souvenir (fin de séquence) ── */
+function passeport(pts, max){
+  try{
+    var pc = max ? pts / max : 0;
+    var niv = pc >= .85 ? 'Parisien(ne) expert(e) 🗼' : pc >= .65 ? 'Explorateur·rice de Paris 🧭' : pc >= .4 ? 'Voyageur·se en route 🚇' : 'Touriste courageux·se 🎒';
+    $('#pp-nom').textContent = ident ? ident.nom : prenom;
+    $('#pp-grp').textContent = ident ? (ident.grp === '3A' ? '3º A' : '3º B') + ' · n° ' + ident.num : '';
+    $('#pp-date').textContent = new Date(now()).toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric' });
+    $('#pp-niveau').textContent = niv;
+    $('#pp-tampons').innerHTML = CH.filter(function(c){ return !c.bilan; }).map(function(c){
+      return '<div class="c-' + c.couleur + '"><span>' + ICONE[c.id] + '</span>' + esc(c.nom) + '</div>';
+    }).join('') + '<div class="c-rose"><span>🏁</span>Mission accomplie</div>';
+  }catch(e){}
 }
 
 /* ── suivi discret pour le professeur ── */
